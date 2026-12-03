@@ -2,7 +2,7 @@ import gi,json,pyperclip,subprocess,platform
 print(platform.system())
 command_to_open_img={
     "Linux":"xdg-open \"%s\"",
-    "Windows":"powershell -Command \"%s\"",
+    "Windows":"powershell -Command \"start '%s'\"",
     "Darwin":"open \"%s\""
 }
 gi.require_version("Gtk", "4.0")

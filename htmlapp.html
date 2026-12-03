@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102b46">
+  <title>WHHS Roster HTML</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --navy: #102b46;
+      --blue: #205a85;
+      --gold: #f0bf55;
+      --ink: #172635;
+      --muted: #647384;
+      --line: #dce4eb;
+      --paper: #ffffff;
+      --background: #f3f6f8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--ink);
+      font: 16px/1.5 "Segoe UI", Arial, sans-serif;
+    }
+
+    .masthead {
+      background: var(--navy);
+      color: white;
+      border-bottom: 5px solid var(--gold);
+    }
+
+    .masthead-inner, main {
+      width: min(100% - 40px, 1080px);
+      margin: 0 auto;
+    }
+
+    .masthead-inner {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-height: 150px;
+      padding: 28px 0;
+    }
+
+    .school-logo {
+      display: block;
+      width: 88px;
+      height: 74px;
+      flex: 0 0 88px;
+      object-fit: contain;
+    }
+
+    .eyebrow {
+      margin: 0 0 3px;
+      color: #c8d7e4;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(26px, 4vw, 36px);
+      line-height: 1.15;
+    }
+
+    .subtitle {
+      margin: 7px 0 0;
+      color: #dce6ee;
+    }
+
+    main { padding: 32px 0 56px; }
+
+    .catalog {
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--paper);
+      box-shadow: 0 8px 28px rgb(16 43 70 / 7%);
+    }
+
+    .controls { padding: 26px 28px 20px; }
+
+    .search-label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .search-wrap { position: relative; }
+
+    .search-icon {
+      position: absolute;
+      top: 50%;
+      left: 15px;
+      width: 17px;
+      height: 17px;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    #search {
+      width: 100%;
+      min-height: 52px;
+      padding: 12px 15px 12px 45px;
+      border: 1px solid #bdcbd7;
+      border-radius: 8px;
+      background: white;
+      color: var(--ink);
+      font: inherit;
+    }
+
+    #search::placeholder { color: #8794a1; }
+
+    #search:focus {
+      border-color: var(--blue);
+      outline: 3px solid rgb(32 90 133 / 18%);
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 0 28px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .tab {
+      position: relative;
+      flex: 0 0 auto;
+      padding: 12px 16px 14px;
+      border: 0;
+      border-radius: 7px 7px 0 0;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font: inherit;
+      font-weight: 700;
+    }
+
+    .tab:hover { background: #f4f7f9; color: var(--navy); }
+
+    .tab[aria-pressed="true"] { color: var(--navy); }
+
+    .tab[aria-pressed="true"]::after {
+      position: absolute;
+      right: 12px;
+      bottom: -1px;
+      left: 12px;
+      height: 3px;
+      border-radius: 3px 3px 0 0;
+      background: var(--gold);
+      content: "";
+    }
+
+    .tab:focus-visible, .clear-button:focus-visible {
+      outline: 3px solid rgb(32 90 133 / 35%);
+      outline-offset: 2px;
+    }
+
+    .results-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding: 20px 28px 12px;
+    }
+
+    #result-count {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .clear-button {
+      padding: 3px 0;
+      border: 0;
+      background: transparent;
+      color: var(--blue);
+      cursor: pointer;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .clear-button:hover { text-decoration: underline; }
+
+    .dialog-close {
+      padding: 8px 12px;
+      border: 1px solid #bdcbd7;
+      border-radius: 7px;
+      background: white;
+      color: var(--navy);
+      cursor: pointer;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .dialog-close:hover { background: #f4f7f9; }
+
+    .photo-trigger:focus-visible {
+      outline: 3px solid rgb(32 90 133 / 35%);
+      outline-offset: 2px;
+    }
+
+    #student-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 10px;
+      min-height: 90px;
+      padding: 4px 28px 28px;
+    }
+
+    .student {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 78px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .photo-trigger {
+      display: grid;
+      width: 54px;
+      height: 54px;
+      flex: 0 0 54px;
+      overflow: hidden;
+      place-items: center;
+      padding: 0;
+      border: 2px solid #d6e0e8;
+      border-radius: 50%;
+      background: #eaf0f4;
+      color: var(--navy);
+      cursor: pointer;
+    }
+
+    .photo-trigger img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .photo-initials {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .student-name {
+      overflow-wrap: anywhere;
+      font-weight: 600;
+    }
+
+    .photo-dialog {
+      width: min(92vw, 600px);
+      max-width: 600px;
+      padding: 0;
+      border: 0;
+      border-radius: 14px;
+      box-shadow: 0 18px 60px rgb(0 0 0 / 28%);
+    }
+
+    .photo-dialog::backdrop { background: rgb(10 25 40 / 65%); }
+
+    .dialog-content { padding: 20px; }
+
+    .dialog-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .dialog-heading h2 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    #dialog-photo {
+      display: block;
+      max-width: 100%;
+      max-height: 70vh;
+      margin: 0 auto;
+      border-radius: 8px;
+      object-fit: contain;
+    }
+
+    #dialog-photo[hidden] { display: none; }
+
+    #dialog-message {
+      margin: 10px 0 0;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      padding: 25px 10px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    footer {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    @media (max-width: 560px) {
+      .masthead-inner, main { width: min(100% - 28px, 1080px); }
+      .masthead-inner { min-height: 130px; gap: 12px; }
+      .school-logo { width: 68px; height: 57px; flex-basis: 68px; }
+      main { padding-top: 20px; }
+      .controls { padding: 20px 18px 16px; }
+      .tabs { gap: 2px; padding: 0 12px; }
+      .tab { padding: 11px 12px 13px; font-size: 14px; }
+      .results-header { padding: 18px 18px 10px; }
+      #student-list { grid-template-columns: 1fr; padding: 4px 18px 20px; }
+      .results-header { align-items: center; }
+    }
+  </style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div>
+        <p class="eyebrow"></p>
+        <h1>WHHS Roster HTML</h1>
+        <p class="subtitle"></p>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="catalog" aria-label="Student directory">
+      <div class="controls">
+        <label class="search-label" for="search">Search students</label>
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="10.8" cy="10.8" r="6.8" stroke="currentColor" stroke-width="2"></circle>
+            <path d="m16 16 5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+          </svg>
+          <input id="search" type="search" placeholder="Type a first or last name..." autocomplete="off">
+        </div>
+      </div>
+
+      <nav class="tabs" aria-label="Student category">
+        <button class="tab" type="button" data-category="all" aria-pressed="true">All students</button>
+        <button class="tab" type="button" data-category="effies" aria-pressed="false">Effies</button>
+        <button class="tab" type="button" data-category="e-flats" aria-pressed="false">E-flats</button>
+        <button class="tab" type="button" data-category="freshmen" aria-pressed="false">Freshmen</button>
+        <button class="tab" type="button" data-category="sophomores" aria-pressed="false">Sophomores</button>
+        <button class="tab" type="button" data-category="juniors" aria-pressed="false">Juniors</button>
+        <button class="tab" type="button" data-category="seniors" aria-pressed="false">Seniors</button>
+      </nav>
+
+      <div class="results-header">
+        <p id="result-count" aria-live="polite"></p>
+        <button id="clear-search" class="clear-button" type="button">Clear search</button>
+      </div>
+      <div id="student-list" aria-label="Search results"></div>
+    </section>
+    <dialog id="photo-dialog" class="photo-dialog" aria-labelledby="dialog-name">
+      <div class="dialog-content">
+        <div class="dialog-heading">
+          <h2 id="dialog-name"></h2>
+          <form method="dialog"><button class="dialog-close" type="submit">Close</button></form>
+        </div>
+        <img id="dialog-photo" alt="" hidden>
+        <p id="dialog-message" role="status"></p>
+      </div>
+    </dialog>
+    <footer>Photos are extracted from the provided PDFs. Keep the photos folder next to this HTML file.</footer>
+  </main>
+
+  <script type="module">
+    function gradeCat(gradenum){
+      if (gradenum==7){
+        return 'effies';
+      } else if (gradenum==8){
+        return 'e-flats';
+      } else if (gradenum==9){
+        return 'freshmen';
+      } else if (gradenum==10){
+        return 'sophomores';
+      } else if (gradenum==11){
+        return 'juniors';
+      } else {
+        return 'seniors';
+      }
+    };
+    async function getStudentData() {
+      const response=await fetch("students.json");
+      const data=await response.json();
+      return data;
+    };
+    const data=await getStudentData();
+    const studentslist=[];
+    for (const student of data){
+      studentslist.push(student["firstName"]+' '+student["lastName"]);
+    };
+    const deadname_to_student_data={};
+    for (let index=0; index<studentslist.length;index++){
+      deadname_to_student_data[studentslist[index]]=data[index];
+    };
+    studentslist.sort();
+    console.log(studentslist);
+    const students=[];
+    for (const student of studentslist){
+      let full_name=student;
+      let studentdata=deadname_to_student_data[student];
+      let trans_student={"name":full_name,"category":gradeCat(studentdata['grade']),"photo":"jpgs/grade"+studentdata['grade']+"/"+full_name+".jpg"}; //:trans_flag:
+      students.push(trans_student);
+    };
+    const searchInput = document.getElementById("search");
+    const studentList = document.getElementById("student-list");
+    const resultCount = document.getElementById("result-count");
+    const photoDialog = document.getElementById("photo-dialog");
+    const dialogName = document.getElementById("dialog-name");
+    const dialogPhoto = document.getElementById("dialog-photo");
+    const dialogMessage = document.getElementById("dialog-message");
+    const tabs = Array.from(document.querySelectorAll(".tab"));
+    let activeCategory = "all";
+
+    function normalize(value) {
+      return value
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .trim();
+    }
+
+    function showPhoto(student) {
+      dialogName.textContent = student.name;
+      dialogPhoto.hidden = false;
+      dialogPhoto.alt = `Photo of ${student.name}`;
+      dialogMessage.textContent = `Grade: ${deadname_to_student_data[student.name]['grade']}`;
+      dialogPhoto.onerror = () => {
+        dialogPhoto.hidden = true;
+        dialogMessage.textContent = `Grade: ${deadname_to_student_data[student.name]['grade']}\nCould not load this portrait. Keep the photos folder beside this HTML file.`;
+      };
+      dialogPhoto.src = student.photo;
+      photoDialog.showModal();
+    }
+
+    function renderStudents() {
+      const query = normalize(searchInput.value);
+      const matches = students.filter((student) => {
+        const categoryMatches = activeCategory === "all" || student.category === activeCategory;
+        return categoryMatches && normalize(student.name).includes(query);
+      });
+
+      resultCount.textContent = `${matches.length} ${matches.length === 1 ? "student" : "students"}`;
+      studentList.replaceChildren();
+
+      if (matches.length === 0) {
+        const emptyState = document.createElement("p");
+        emptyState.className = "empty-state";
+        emptyState.textContent = query
+          ? "No students found. Try another name or category."
+          : "No students are available in this category.";
+        studentList.append(emptyState);
+        return;
+      }
+
+      const fragment = document.createDocumentFragment();
+      for (const student of matches) {
+        const item = document.createElement("article");
+        item.className = "student";
+        const photoButton = document.createElement("button");
+        photoButton.className = "photo-trigger";
+        photoButton.type = "button";
+        photoButton.setAttribute("aria-label", `View photo for ${student.name}`);
+
+        const image = document.createElement("img");
+        image.src = student.photo;
+        image.alt = "";
+        image.loading = "lazy";
+        image.addEventListener("error", () => {
+          const initials = document.createElement("span");
+          initials.className = "photo-initials";
+          initials.textContent = student.name
+            .split(",")
+            .map((part) => part.trim()[0])
+            .filter(Boolean)
+            .slice(0, 2)
+            .reverse()
+            .join("");
+          photoButton.replaceChildren(initials);
+        });
+        photoButton.append(image);
+
+        photoButton.addEventListener("click", () => showPhoto(student));
+        const name = document.createElement("span");
+        name.className = "student-name";
+        name.textContent = student.name;
+        item.append(photoButton, name);
+        fragment.append(item);
+      }
+      studentList.append(fragment);
+    }
+
+    for (const tab of tabs) {
+      tab.addEventListener("click", () => {
+        activeCategory = tab.dataset.category;
+        for (const otherTab of tabs) {
+          otherTab.setAttribute("aria-pressed", String(otherTab === tab));
+        }
+        renderStudents();
+      });
+    }
+
+    searchInput.addEventListener("input", renderStudents);
+    document.getElementById("clear-search").addEventListener("click", () => {
+      searchInput.value = "";
+      searchInput.focus();
+      renderStudents();
+    });
+
+    renderStudents();
+  </script>
+</body>
+</html>
